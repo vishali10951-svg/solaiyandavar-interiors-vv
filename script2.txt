@@ -1,0 +1,347 @@
+
+// SOLAIYANDAVAR INTERIORS WEBSITE
+
+const whatsappNumber = "917094755896";
+
+// Furniture collections
+const products = [
+  {
+    name: "நிலை (Nilai)",
+    english: "Nilai Designs",
+    image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800",
+    description: "Traditional and modern wooden designs"
+  },
+  {
+    name: "அலமாரி (Alamaari)",
+    english: "Wooden Wardrobes",
+    image: "https://images.unsplash.com/photo-1598300056393-4aac492f4344?w=800",
+    description: "Premium wooden storage designs"
+  },
+  {
+    name: "கட்டில் (Kattil)",
+    english: "Wooden Beds",
+    image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800",
+    description: "Beautiful handmade wooden beds"
+  },
+  {
+    name: "Sofa Sets",
+    english: "Sofa Sets",
+    image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800",
+    description: "Elegant living room furniture"
+  },
+  {
+    name: "Dining Tables",
+    english: "Dining Tables",
+    image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=800",
+    description: "Premium dining furniture"
+  },
+  {
+    name: "Wooden Chairs",
+    english: "Wooden Chairs",
+    image: "https://images.unsplash.com/photo-1503602642458-232111445657?w=800",
+    description: "Comfortable wooden chairs"
+  },
+  {
+    name: "Wooden Doors",
+    english: "Wooden Doors",
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800",
+    description: "Beautiful wooden door designs"
+  },
+  {
+    name: "TV Units",
+    english: "TV Units",
+    image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800",
+    description: "Modern TV furniture designs"
+  },
+  {
+    name: "Kitchen Cabinets",
+    english: "Kitchen Cabinets",
+    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",
+    description: "Custom kitchen furniture"
+  }
+];
+
+let currentLanguage = "en";
+
+function renderProducts() {
+  const grid = document.getElementById("productGrid");
+
+  grid.innerHTML = products.map(product => `
+    <article class="product-card">
+      <img src="${product.image}"
+           alt="${product.english}"
+           loading="lazy"
+           onerror="this.src='https://placehold.co/600x400/24150f/d4ad65?text=Furniture'">
+      <div class="card-info">
+        <h3>${product.name}</h3>
+        <p>${product.description}</p>
+        <a href="https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hello, I am interested in " + product.english + ". Please share the details.")}"
+           target="_blank" rel="noopener">Enquire on WhatsApp →</a>
+      </div>
+    </article>
+  `).join("");
+}
+
+renderProducts();
+
+// Tamil and English language switch
+const languageBtn = document.getElementById("languageBtn");
+
+languageBtn.addEventListener("click", () => {
+  currentLanguage = currentLanguage === "en" ? "ta" : "en";
+
+  document.querySelectorAll("[data-en]").forEach(element => {
+    element.textContent =
+      element.getAttribute(`data-${currentLanguage}`);
+  });
+
+  languageBtn.textContent =
+    currentLanguage === "en" ? "தமிழ்" : "English";
+
+  document.documentElement.lang = currentLanguage;
+});
+
+// Mobile navigation
+const menuToggle = document.getElementById("menuToggle");
+const nav = document.getElementById("nav");
+
+menuToggle.addEventListener("click", () => {
+  nav.classList.toggle("open");
+});
+
+nav.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    nav.classList.remove("open");
+  });
+});
+
+// Scroll reveal animation
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll(".reveal").forEach(element => {
+  observer.observe(element);
+});
+
+// Booking date: prevent past dates
+const dateInput = document.getElementById("bookingDate");
+
+if (dateInput) {
+  const today = new Date();
+  const localDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+
+  dateInput.min = localDate;
+}
+
+// Booking form to WhatsApp
+const bookingForm = document.getElementById("bookingForm");
+
+bookingForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (!bookingForm.reportValidity()) return;
+
+  const formData = new FormData(bookingForm);
+
+  const name = formData.get("name").trim();
+  const phone = formData.get("phone").trim();
+  const furniture = formData.get("furniture");
+
+  const message = `
+SOLAIYANDAVAR INTERIORS
+NEW FURNITURE ENQUIRY
+
+Customer Name: ${name}
+Mobile Number: ${phone}
+Email: ${formData.get("email") || "Not provided"}
+
+Furniture: ${furniture}
+Wood Type: ${formData.get("wood") || "Not selected"}
+Quantity: ${formData.get("quantity") || "Not specified"}
+
+Preferred Date: ${formData.get("date") || "Not selected"}
+Booking Type: ${formData.get("bookingType")}
+Budget: ${formData.get("budget") || "Not specified"}
+
+Additional Details:
+${formData.get("details") || "None"}
+
+Please contact me regarding this enquiry.
+`;
+
+  const whatsappURL =
+    `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+  window.open(whatsappURL, "_blank");
+});
+
+// Photo gallery
+const defaultGallery = [
+  {
+    title: "நிலை (Nilai)",
+    category: "நிலை",
+    image: products[0].image
+  },
+  {
+    title: "அலமாரி (Alamaari)",
+    category: "அலமாரி",
+    image: products[1].image
+  },
+  {
+    title: "கட்டில் (Kattil)",
+    category: "கட்டில்",
+    image: products[2].image
+  },
+  {
+    title: "Sofa Set",
+    category: "Sofa",
+    image: products[3].image
+  },
+  {
+    title: "Dining Table",
+    category: "Dining Table",
+    image: products[4].image
+  },
+  {
+    title: "Wooden Chair",
+    category: "Chair",
+    image: products[5].image
+  }
+];
+
+// Owner-uploaded photos
+const STORAGE_KEY = "solaiyandavar_uploaded_photos";
+
+function getUploadedPhotos() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function renderGallery() {
+  const grid = document.getElementById("galleryGrid");
+  const uploaded = getUploadedPhotos();
+
+  const allPhotos = [
+    ...defaultGallery.map((photo, index) => ({
+      ...photo,
+      id: "default-" + index,
+      uploaded: false
+    })),
+    ...uploaded.map(photo => ({
+      ...photo,
+      uploaded: true
+    }))
+  ];
+
+  grid.innerHTML = allPhotos.map(photo => `
+    <article class="gallery-card">
+      <img src="${photo.image}"
+           alt="${photo.title}"
+           loading="lazy">
+      <div class="card-info">
+        <div>
+          <h3>${escapeHTML(photo.title)}</h3>
+          <p>${escapeHTML(photo.category)}</p>
+        </div>
+        ${photo.uploaded ? `
+          <button class="delete-photo"
+            data-delete="${photo.id}">Delete</button>
+        ` : ""}
+      </div>
+    </article>
+  `).join("");
+
+  grid.querySelectorAll("[data-delete]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.delete;
+      const updated = getUploadedPhotos()
+        .filter(photo => photo.id !== id);
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      renderGallery();
+    });
+  });
+}
+
+// Protect text inserted into HTML
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+// Photo upload
+const uploadForm = document.getElementById("uploadForm");
+
+uploadForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const title = document.getElementById("photoTitle").value.trim();
+  const category = document.getElementById("photoCategory").value;
+  const file = document.getElementById("photoFile").files[0];
+  const message = document.getElementById("uploadMessage");
+
+  if (!file || !title || !category) {
+    message.textContent = "Please complete all fields.";
+    return;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    message.textContent = "Please select JPG, PNG or WEBP image.";
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    message.textContent = "Image must be smaller than 2 MB.";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const photos = getUploadedPhotos();
+
+      photos.push({
+        id: "photo-" + Date.now(),
+        title,
+        category,
+        image: reader.result
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(photos));
+
+      renderGallery();
+      uploadForm.reset();
+      message.textContent = "Photo added successfully on this device!";
+    } catch (error) {
+      message.textContent =
+        "Storage is full. Try a smaller image or remove older photos.";
+    }
+  };
+
+  reader.readAsDataURL(file);
+});
+
+renderGallery();
+
+// Footer year
+document.getElementById("year").textContent =
+  new Date().getFullYear();
